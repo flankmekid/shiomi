@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shiomi - OSINT Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+<body class="profile-setup">
+    <div class="card">
+        <h1 style="color: var(--accent); text-align: center; margin-bottom: 24px;">shiomi</h1>
+        <form action="/api/scan" method="POST">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="target@example.com">
+            </div>
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="target_username">
+            </div>
+            <div class="form-group">
+                <label for="phone">Phone (Optional)</label>
+                <input type="text" id="phone" name="phone" placeholder="+1234567890">
+            </div>
+            <button type="submit">Start Scan</button>
+        </form>
+    </div>
+</body>
+</html>

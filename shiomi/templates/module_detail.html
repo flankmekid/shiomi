@@ -1,0 +1,41 @@
+<div style="height: 100vh; overflow-y: auto; background: var(--bg); color: var(--text); padding: 20px; box-sizing: border-box;">
+    <a href="{{ back_url }}" hx-get="{{ back_url }}" hx-target="body" hx-push-url="true" style="color: var(--accent); text-decoration: none; display: block; margin-bottom: 20px;">← Back to Dashboard</a>
+    
+    <h2 style="color: var(--text);">{{ module_name }} — {{ findings|length }} findings</h2>
+    {% if error %}
+    <div style="color: var(--medium); background: #1a1a00; border: 1px solid var(--medium); padding: 8px 12px; border-radius: 4px; margin-bottom: 16px; font-size: 0.85em;">
+        Error: {{ error }}
+    </div>
+    {% endif %}
+    
+    <table style="width: 100%; border-collapse: collapse; color: var(--text);">
+        <thead>
+            <tr style="border-bottom: 1px solid var(--surface);">
+                <th style="text-align: left; padding: 8px;">Severity</th>
+                <th style="text-align: left; padding: 8px;">Platform/Entity</th>
+                <th style="text-align: left; padding: 8px;">Detail</th>
+                <th style="text-align: left; padding: 8px;">Source</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for finding in findings %}
+            <tr style="border-bottom: 1px solid var(--surface-2);">
+                <td style="padding: 8px;">
+                    <span class="text-{{ finding.severity }}" style="text-transform: uppercase; font-size: 0.8em; font-weight: bold;">
+                        [{{ finding.severity }}]
+                    </span>
+                </td>
+                <td style="padding: 8px;">{{ finding.title }}</td>
+                <td style="padding: 8px;">{{ finding.detail }}</td>
+                <td style="padding: 8px;">
+                    {% if finding.source %}
+                        <a href="{{ finding.source }}" target="_blank" style="color: var(--accent);">Link</a>
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

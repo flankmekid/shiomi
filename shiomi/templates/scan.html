@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shiomi - Scan Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <script src="/static/htmx.min.js"></script>
+    <script src="/static/app.js"></script>
+    <script>
+        window.profileData = {{ profile_data | safe }};
+    </script>
+</head>
+<body x-data>
+    <header>
+        <div style="font-weight: bold; color: var(--accent);">shiomi</div>
+        <div>
+            <template x-if="$store.scan.scanComplete">
+                <button @click="exportData()" style="width: auto; padding: 6px 12px; font-size: 0.9em;">Export</button>
+            </template>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- Left Sidebar: Modules -->
+        <div class="sidebar-left">
+            <template x-for="(data, name) in $store.scan.modules" :key="name">
+                <div class="module-item"
+                     :class="{ 'text-muted': data.status === 'skipped' || data.status === 'failed' }"
+                     :hx-get="'/scan/module/' + name"
+                     hx-target="body"
+                     hx-push-url="true">
+                    <span x-text="$store.scan.getIcon(data.status)"></span>
+                    <span x-text="name"></span>
+                </div>
+            </template>
+        </div>
+
+        <!-- Center Panel: Tabs & Content -->
+        <div class="center-panel">
+            <div class="tabs">
+                <div class="tab" :class="{ 'active': $store.scan.activeTab === 'results' }" @click="$store.scan.activeTab = 'results'">Results</div>
+                <div class="tab" :class="{ 'active': $store.scan.activeTab === 'graph' }" @click="$store.scan.activeTab = 'graph'; $store.scan.initGraph()">Graph</div>
+            </div>
+
+            <!-- Results Tab -->
+            <div x-show="$store.scan.activeTab === 'results'" style="display: contents;">
+                <div class="results-grid">
+                    <template x-for="(data, name) in $store.scan.modules" :key="name">
+                        <div class="module-card"
+                             :hx-get="'/scan/module/' + name"
+                             hx-target="body"
+                             hx-push-url="true">
+                            <div class="card-header">
+                                <span x-text="name"></span>
+                                <span x-text="data.findings + ' found'"></span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" 
+                                     :style="{ width: data.status === 'done' ? '100%' : (data.status === 'running' ? '50%' : '0%') }"
+                                     :class="{ 'bg-running': data.status === 'running' }"></div>
+                            </div>
+                            <div class="finding-preview">
+                                <template x-for="finding in data.topFindings">
+                                    <div style="display: flex; align-items: center; gap: 4px;">
+                                        <div class="severity-dot" :class="'dot-' + finding.severity"></div>
+                                        <span x-text="finding.title"></span>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Graph Tab -->
+            <div x-show="$store.scan.activeTab === 'graph'" style="flex: 1; position: relative;">
+                <div id="graph-container"></div>
+            </div>
+        </div>
+
+        <!-- Right Sidebar: Stats -->
+        <div class="sidebar-right">
+            <h3>Findings</h3>
+            <div class="stats-row">
+                <span class="text-high">High</span>
+                <span x-text="$store.scan.stats.high"></span>
+            </div>
+            <div class="stats-row">
+                <span class="text-medium">Medium</span>
+                <span x-text="$store.scan.stats.medium"></span>
+            </div>
+            <div class="stats-row">
+                <span class="text-low">Low</span>
+                <span x-text="$store.scan.stats.low"></span>
+            </div>
+            <div class="stats-row">
+                <span class="text-info">Info</span>
+                <span x-text="$store.scan.stats.info"></span>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
